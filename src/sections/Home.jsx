@@ -3,7 +3,12 @@ import Section from "../components/Section";
 export default function Home() {
   return (
     <Section id="home" className="pt-24 text-center">
-      <h1 className="font-display text-brand-primary text-4xl font-bold sm:text-5xl">
+      <img
+        src="/logo.jpg"
+        alt="tUB Chorale logo"
+        className="bg-brand-light mx-auto h-32 w-32 rounded-full object-cover p-1 shadow-lg sm:h-40 sm:w-40"
+      />
+      <h1 className="font-display text-brand-primary mt-6 text-4xl font-bold sm:text-5xl">
         University of Batangas Chorale
       </h1>
       <p className="mt-4 text-lg text-gray-700">

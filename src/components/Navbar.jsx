@@ -19,7 +19,12 @@ export default function Navbar() {
   return (
     <header className="bg-brand-dark text-brand-light sticky top-0 z-50 shadow-md">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <a href="#home" className="font-display text-lg font-bold tracking-wide">
+        <a href="#home" className="flex items-center gap-2 font-display text-lg font-bold tracking-wide">
+          <img
+            src="/logo.jpg"
+            alt="tUB Chorale logo"
+            className="bg-brand-light h-9 w-9 rounded-full object-cover p-0.5"
+          />
           tUB Chorale
         </a>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
