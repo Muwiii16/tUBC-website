@@ -17,8 +17,10 @@ export const auditionRequirements = {
   ],
 };
 
-// Checkbox options for the "College Department/Strand" field.
-// "Others" is handled separately in the form with a free-text input.
+// The original Google Form mixed actual colleges and SHS strands into one
+// checkbox list. Split here so the form can ask "College or SHS?" first,
+// then show only the relevant options. "Others" is handled separately in
+// the form with a free-text input, for either group.
 export const collegeDepartments = [
   "College of Allied Medical Sciences",
   "College of Arts and Sciences",
@@ -32,6 +34,9 @@ export const collegeDepartments = [
   "College of Technical Education",
   "College of Law",
   "ETEEAP",
+];
+
+export const shsStrands = [
   "Humanities and Social Sciences",
   "Accountancy, Business, and Management",
   "Science, Technology, Engineering, and Mathematics",

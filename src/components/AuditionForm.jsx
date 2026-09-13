@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { collegeDepartments } from "../data/auditionConfig";
+import { collegeDepartments, shsStrands } from "../data/auditionConfig";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB, matches the original form's limit
 
 const initialState = {
   fullName: "",
-  departments: [],
+  studentLevel: "", // "college" | "shs"
+  department: "",
   othersDepartment: "",
   programSection: "",
   ubMail: "",
@@ -59,16 +60,12 @@ export default function AuditionForm() {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
-  function toggleDepartment(dept) {
-    setForm((prev) => {
-      const isSelected = prev.departments.includes(dept);
-      return {
-        ...prev,
-        departments: isSelected
-          ? prev.departments.filter((d) => d !== dept)
-          : [...prev.departments, dept],
-      };
-    });
+  function selectStudentLevel(level) {
+    setForm((prev) => ({ ...prev, studentLevel: level, department: "", othersDepartment: "" }));
+  }
+
+  function selectDepartment(dept) {
+    setForm((prev) => ({ ...prev, department: prev.department === dept ? "" : dept }));
   }
 
   function handleFileChange(e) {
@@ -90,14 +87,22 @@ export default function AuditionForm() {
     setScreenshotPreview(URL.createObjectURL(file));
   }
 
-  const departmentSelected = form.departments.length > 0 || form.othersDepartment.trim() !== "";
+  const departmentSelected = form.department !== "" || form.othersDepartment.trim() !== "";
 
   async function handleSubmit(e) {
     e.preventDefault();
     setErrorMessage("");
 
+    if (!form.studentLevel) {
+      setErrorMessage("Please select whether you're a College or Senior High School student.");
+      return;
+    }
     if (!departmentSelected) {
-      setErrorMessage("Please select at least one College Department/Strand.");
+      setErrorMessage(
+        form.studentLevel === "college"
+          ? "Please select your College Department."
+          : "Please select your Strand."
+      );
       return;
     }
     if (!screenshot) {
@@ -117,7 +122,8 @@ export default function AuditionForm() {
 
       const payload = {
         fullName: form.fullName,
-        departments: form.departments,
+        studentLevel: form.studentLevel,
+        department: form.department,
         othersDepartment: form.othersDepartment,
         programSection: form.programSection,
         ubMail: form.ubMail,
@@ -173,58 +179,102 @@ export default function AuditionForm() {
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-semibold" htmlFor="programSection">
-            Program and Section (ex. AB Communication 1-1) <span className="text-red-600">*</span>
-          </label>
-          <input
-            id="programSection"
-            type="text"
-            required
-            value={form.programSection}
-            onChange={(e) => updateField("programSection", e.target.value)}
-            className={inputClasses}
-          />
-        </div>
-
         <fieldset>
           <legend className="text-sm font-semibold">
-            College Department/Strand (for SHS students only) <span className="text-red-600">*</span>
+            Are you a College or Senior High School (SHS) student?{" "}
+            <span className="text-red-600">*</span>
           </legend>
-          <p className="text-xs text-gray-500">Tap all that apply.</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {collegeDepartments.map((dept) => {
-              const selected = form.departments.includes(dept);
-              return (
-                <button
-                  key={dept}
-                  type="button"
-                  onClick={() => toggleDepartment(dept)}
-                  aria-pressed={selected}
-                  className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                    selected
-                      ? "bg-brand-primary border-brand-primary text-white"
-                      : "border-gray-300 text-gray-700 hover:border-brand-primary"
-                  }`}
-                >
-                  {dept}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-3">
-            <label className="flex items-center gap-2 text-sm" htmlFor="othersDepartment">
-              Others:
-              <input
-                id="othersDepartment"
-                type="text"
-                value={form.othersDepartment}
-                onChange={(e) => updateField("othersDepartment", e.target.value)}
-                className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 focus:border-brand-primary focus:outline-none"
-              />
-            </label>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => selectStudentLevel("college")}
+              aria-pressed={form.studentLevel === "college"}
+              className={`rounded-lg border px-4 py-3 text-sm font-semibold transition-colors ${
+                form.studentLevel === "college"
+                  ? "bg-brand-primary border-brand-primary text-white"
+                  : "border-gray-300 text-gray-700 hover:border-brand-primary"
+              }`}
+            >
+              College
+            </button>
+            <button
+              type="button"
+              onClick={() => selectStudentLevel("shs")}
+              aria-pressed={form.studentLevel === "shs"}
+              className={`rounded-lg border px-4 py-3 text-sm font-semibold transition-colors ${
+                form.studentLevel === "shs"
+                  ? "bg-brand-primary border-brand-primary text-white"
+                  : "border-gray-300 text-gray-700 hover:border-brand-primary"
+              }`}
+            >
+              Senior High School
+            </button>
           </div>
         </fieldset>
+
+        {form.studentLevel && (
+          <>
+            <fieldset>
+              <legend className="text-sm font-semibold">
+                {form.studentLevel === "college" ? "College Department" : "Strand"}{" "}
+                <span className="text-red-600">*</span>
+              </legend>
+              <p className="text-xs text-gray-500">Tap the one that applies.</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(form.studentLevel === "college" ? collegeDepartments : shsStrands).map(
+                  (dept) => {
+                    const selected = form.department === dept;
+                    return (
+                      <button
+                        key={dept}
+                        type="button"
+                        onClick={() => selectDepartment(dept)}
+                        aria-pressed={selected}
+                        className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                          selected
+                            ? "bg-brand-primary border-brand-primary text-white"
+                            : "border-gray-300 text-gray-700 hover:border-brand-primary"
+                        }`}
+                      >
+                        {dept}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+              <div className="mt-3">
+                <label className="flex items-center gap-2 text-sm" htmlFor="othersDepartment">
+                  Others:
+                  <input
+                    id="othersDepartment"
+                    type="text"
+                    value={form.othersDepartment}
+                    onChange={(e) => updateField("othersDepartment", e.target.value)}
+                    className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 focus:border-brand-primary focus:outline-none"
+                  />
+                </label>
+              </div>
+            </fieldset>
+
+            <div>
+              <label className="block text-sm font-semibold" htmlFor="programSection">
+                {form.studentLevel === "college" ? "Program and Section" : "Grade Level and Section"}{" "}
+                <span className="text-red-600">*</span>
+              </label>
+              <input
+                id="programSection"
+                type="text"
+                required
+                value={form.programSection}
+                onChange={(e) => updateField("programSection", e.target.value)}
+                placeholder={
+                  form.studentLevel === "college" ? "e.g. AB Communication 1-1" : "e.g. Grade 11 - STEM A"
+                }
+                className={inputClasses}
+              />
+            </div>
+          </>
+        )}
       </FormCard>
 
       <FormCard step={2} title="Contact Details">
