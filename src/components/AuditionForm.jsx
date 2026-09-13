@@ -14,6 +14,9 @@ const initialState = {
   fbLink: "",
 };
 
+const inputClasses =
+  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary";
+
 // Reads a File and resolves to its base64 payload (without the data: URL prefix)
 // plus its mime type, so the Apps Script backend can rebuild the file on Drive.
 function fileToBase64(file) {
@@ -28,9 +31,24 @@ function fileToBase64(file) {
   });
 }
 
+function FormCard({ step, title, children }) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white/70 p-6">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="bg-brand-primary flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white">
+          {step}
+        </span>
+        <h4 className="font-semibold text-gray-800">{title}</h4>
+      </div>
+      <div className="space-y-4">{children}</div>
+    </div>
+  );
+}
+
 export default function AuditionForm() {
   const [form, setForm] = useState(initialState);
   const [screenshot, setScreenshot] = useState(null);
+  const [screenshotPreview, setScreenshotPreview] = useState(null);
   const [fileError, setFileError] = useState("");
   const [status, setStatus] = useState("idle"); // idle | submitting | success | error
   const [errorMessage, setErrorMessage] = useState("");
@@ -57,6 +75,7 @@ export default function AuditionForm() {
     const file = e.target.files?.[0];
     setFileError("");
     setScreenshot(null);
+    setScreenshotPreview(null);
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -68,6 +87,7 @@ export default function AuditionForm() {
       return;
     }
     setScreenshot(file);
+    setScreenshotPreview(URL.createObjectURL(file));
   }
 
   const departmentSelected = form.departments.length > 0 || form.othersDepartment.trim() !== "";
@@ -118,6 +138,7 @@ export default function AuditionForm() {
       setStatus("success");
       setForm(initialState);
       setScreenshot(null);
+      setScreenshotPreview(null);
     } catch (err) {
       setStatus("error");
       setErrorMessage(err.message || "Something went wrong submitting the form.");
@@ -126,8 +147,8 @@ export default function AuditionForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-lg border border-green-300 bg-green-50 p-6 text-green-800">
-        <p className="font-semibold">Thank you for signing up!</p>
+      <div className="rounded-xl border border-green-300 bg-green-50 p-8 text-center text-green-800">
+        <p className="text-lg font-semibold">Thank you for signing up! 🎶</p>
         <p className="mt-1 text-sm">
           We've received your audition sign-up. See you at the audition!
         </p>
@@ -136,147 +157,181 @@ export default function AuditionForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div>
-        <label className="block font-semibold" htmlFor="fullName">
-          Full Name (First Name, Middle Initial, Last Name) <span className="text-red-600">*</span>
-        </label>
-        <input
-          id="fullName"
-          type="text"
-          required
-          value={form.fullName}
-          onChange={(e) => updateField("fullName", e.target.value)}
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-primary focus:outline-none"
-        />
-      </div>
-
-      <fieldset>
-        <legend className="font-semibold">
-          College Department/Strand (for SHS students only) <span className="text-red-600">*</span>
-        </legend>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {collegeDepartments.map((dept) => (
-            <label key={dept} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.departments.includes(dept)}
-                onChange={() => toggleDepartment(dept)}
-                className="h-4 w-4"
-              />
-              {dept}
-            </label>
-          ))}
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <FormCard step={1} title="Personal & Academic Info">
+        <div>
+          <label className="block text-sm font-semibold" htmlFor="fullName">
+            Full Name (First Name, Middle Initial, Last Name) <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="fullName"
+            type="text"
+            required
+            value={form.fullName}
+            onChange={(e) => updateField("fullName", e.target.value)}
+            className={inputClasses}
+          />
         </div>
-        <div className="mt-2">
-          <label className="flex items-center gap-2 text-sm">
-            Others:
+
+        <div>
+          <label className="block text-sm font-semibold" htmlFor="programSection">
+            Program and Section (ex. AB Communication 1-1) <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="programSection"
+            type="text"
+            required
+            value={form.programSection}
+            onChange={(e) => updateField("programSection", e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+
+        <fieldset>
+          <legend className="text-sm font-semibold">
+            College Department/Strand (for SHS students only) <span className="text-red-600">*</span>
+          </legend>
+          <p className="text-xs text-gray-500">Tap all that apply.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {collegeDepartments.map((dept) => {
+              const selected = form.departments.includes(dept);
+              return (
+                <button
+                  key={dept}
+                  type="button"
+                  onClick={() => toggleDepartment(dept)}
+                  aria-pressed={selected}
+                  className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                    selected
+                      ? "bg-brand-primary border-brand-primary text-white"
+                      : "border-gray-300 text-gray-700 hover:border-brand-primary"
+                  }`}
+                >
+                  {dept}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-3">
+            <label className="flex items-center gap-2 text-sm" htmlFor="othersDepartment">
+              Others:
+              <input
+                id="othersDepartment"
+                type="text"
+                value={form.othersDepartment}
+                onChange={(e) => updateField("othersDepartment", e.target.value)}
+                className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 focus:border-brand-primary focus:outline-none"
+              />
+            </label>
+          </div>
+        </fieldset>
+      </FormCard>
+
+      <FormCard step={2} title="Contact Details">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-sm font-semibold" htmlFor="ubMail">
+              UB Mail <span className="text-red-600">*</span>
+            </label>
             <input
-              type="text"
-              value={form.othersDepartment}
-              onChange={(e) => updateField("othersDepartment", e.target.value)}
-              className="flex-1 rounded border border-gray-300 px-2 py-1"
+              id="ubMail"
+              type="email"
+              required
+              value={form.ubMail}
+              onChange={(e) => updateField("ubMail", e.target.value)}
+              className={inputClasses}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold" htmlFor="phone">
+              Active Phone Number <span className="text-red-600">*</span>
+            </label>
+            <input
+              id="phone"
+              type="tel"
+              required
+              value={form.phone}
+              onChange={(e) => updateField("phone", e.target.value)}
+              className={inputClasses}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold" htmlFor="address">
+            Complete Address <span className="text-red-600">*</span>
+          </label>
+          <p className="text-xs text-gray-500">
+            If you are currently staying in a dorm, please provide your complete address.
+          </p>
+          <input
+            id="address"
+            type="text"
+            required
+            value={form.address}
+            onChange={(e) => updateField("address", e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+      </FormCard>
+
+      <FormCard step={3} title="Verification">
+        <div>
+          <label className="block text-sm font-semibold" htmlFor="fbLink">
+            Active Facebook account link/Messenger <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="fbLink"
+            type="text"
+            required
+            value={form.fbLink}
+            onChange={(e) => updateField("fbLink", e.target.value)}
+            className={inputClasses}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold" htmlFor="screenshot">
+            Screenshot of your Facebook account/Messenger <span className="text-red-600">*</span>
+          </label>
+          <p className="text-xs text-gray-500">
+            This is to make communication easier and faster. Max 10MB image.
+          </p>
+          <label
+            htmlFor="screenshot"
+            className="mt-2 flex cursor-pointer items-center gap-4 rounded-lg border border-dashed border-gray-300 p-4 hover:border-brand-primary"
+          >
+            {screenshotPreview ? (
+              <img
+                src={screenshotPreview}
+                alt="Selected screenshot preview"
+                className="h-16 w-16 rounded object-cover"
+              />
+            ) : (
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded bg-gray-100 text-2xl">
+                📎
+              </div>
+            )}
+            <div className="text-sm">
+              <span className="text-brand-primary font-semibold">Click to upload</span>{" "}
+              <span className="text-gray-600">a screenshot image</span>
+              {screenshot && <p className="mt-0.5 text-gray-500">{screenshot.name}</p>}
+            </div>
+            <input
+              id="screenshot"
+              type="file"
+              accept="image/*"
+              required
+              onChange={handleFileChange}
+              className="hidden"
             />
           </label>
+          {fileError && <p className="mt-1 text-sm text-red-600">{fileError}</p>}
         </div>
-      </fieldset>
-
-      <div>
-        <label className="block font-semibold" htmlFor="programSection">
-          Program and Section (ex. AB Communication 1-1) <span className="text-red-600">*</span>
-        </label>
-        <input
-          id="programSection"
-          type="text"
-          required
-          value={form.programSection}
-          onChange={(e) => updateField("programSection", e.target.value)}
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-primary focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label className="block font-semibold" htmlFor="ubMail">
-          UB Mail <span className="text-red-600">*</span>
-        </label>
-        <input
-          id="ubMail"
-          type="email"
-          required
-          value={form.ubMail}
-          onChange={(e) => updateField("ubMail", e.target.value)}
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-primary focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label className="block font-semibold" htmlFor="address">
-          Complete Address <span className="text-red-600">*</span>
-        </label>
-        <p className="text-sm text-gray-600">
-          If you are currently staying in a dorm, please provide your complete address.
-        </p>
-        <input
-          id="address"
-          type="text"
-          required
-          value={form.address}
-          onChange={(e) => updateField("address", e.target.value)}
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-primary focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label className="block font-semibold" htmlFor="phone">
-          Active Phone Number <span className="text-red-600">*</span>
-        </label>
-        <input
-          id="phone"
-          type="tel"
-          required
-          value={form.phone}
-          onChange={(e) => updateField("phone", e.target.value)}
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-primary focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label className="block font-semibold" htmlFor="fbLink">
-          Active Facebook account link/Messenger <span className="text-red-600">*</span>
-        </label>
-        <input
-          id="fbLink"
-          type="text"
-          required
-          value={form.fbLink}
-          onChange={(e) => updateField("fbLink", e.target.value)}
-          className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-brand-primary focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label className="block font-semibold" htmlFor="screenshot">
-          Screenshot of your Facebook account/Messenger <span className="text-red-600">*</span>
-        </label>
-        <p className="text-sm text-gray-600">
-          This is to make communication easier and faster. Max 10MB image.
-        </p>
-        <input
-          id="screenshot"
-          type="file"
-          accept="image/*"
-          required
-          onChange={handleFileChange}
-          className="mt-1"
-        />
-        {screenshot && (
-          <p className="mt-1 text-sm text-green-700">Selected: {screenshot.name}</p>
-        )}
-        {fileError && <p className="mt-1 text-sm text-red-600">{fileError}</p>}
-      </div>
+      </FormCard>
 
       {errorMessage && (
-        <div className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
           {errorMessage}
         </div>
       )}
@@ -284,9 +339,9 @@ export default function AuditionForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="bg-brand-primary rounded px-6 py-2 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="bg-brand-primary w-full rounded-lg px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto"
       >
-        {status === "submitting" ? "Submitting..." : "Submit"}
+        {status === "submitting" ? "Submitting..." : "Submit Sign-Up"}
       </button>
     </form>
   );
