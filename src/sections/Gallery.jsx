@@ -1,11 +1,12 @@
+import Section from "../components/Section";
 import PlaceholderBadge from "../components/PlaceholderBadge";
 import { galleryImages } from "../data/gallery";
 
 export default function Gallery() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <Section id="gallery">
       <div className="mb-6 flex items-center gap-3">
-        <h1 className="font-display text-brand-primary text-3xl font-bold">Gallery</h1>
+        <h2 className="font-display text-brand-primary text-3xl font-bold">Gallery</h2>
         <PlaceholderBadge />
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -22,6 +23,6 @@ export default function Gallery() {
           </figure>
         ))}
       </div>
-    </div>
+    </Section>
   );
 }

@@ -1,11 +1,12 @@
+import Section from "../components/Section";
 import PlaceholderBadge from "../components/PlaceholderBadge";
 import { achievements } from "../data/achievements";
 
 export default function Achievements() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <Section id="achievements">
       <div className="mb-4 flex items-center gap-3">
-        <h1 className="font-display text-brand-primary text-3xl font-bold">Achievements</h1>
+        <h2 className="font-display text-brand-primary text-3xl font-bold">Achievements</h2>
         <PlaceholderBadge />
       </div>
       <ul className="space-y-3">
@@ -17,6 +18,6 @@ export default function Achievements() {
           </li>
         ))}
       </ul>
-    </div>
+    </Section>
   );
 }

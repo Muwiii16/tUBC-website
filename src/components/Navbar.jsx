@@ -1,37 +1,38 @@
-import { NavLink } from "react-router-dom";
+import useActiveSection from "../hooks/useActiveSection";
 
 const links = [
-  { to: "/", label: "Home" },
-  { to: "/history", label: "History" },
-  { to: "/achievements", label: "Achievements" },
-  { to: "/members", label: "Members" },
-  { to: "/alumni", label: "Alumni" },
-  { to: "/auditions", label: "Auditions" },
-  { to: "/gallery", label: "Gallery" },
-  { to: "/contact", label: "Contact" },
+  { id: "home", label: "Home" },
+  { id: "history", label: "History" },
+  { id: "achievements", label: "Achievements" },
+  { id: "members", label: "Members" },
+  { id: "alumni", label: "Alumni" },
+  { id: "auditions", label: "Auditions" },
+  { id: "gallery", label: "Gallery" },
+  { id: "contact", label: "Contact" },
 ];
 
+const sectionIds = links.map((link) => link.id);
+
 export default function Navbar() {
+  const activeId = useActiveSection(sectionIds);
+
   return (
     <header className="bg-brand-dark text-brand-light sticky top-0 z-50 shadow-md">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <NavLink to="/" className="font-display text-lg font-bold tracking-wide">
+        <a href="#home" className="font-display text-lg font-bold tracking-wide">
           tUB Chorale
-        </NavLink>
+        </a>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {links.map((link) => (
-            <li key={link.to}>
-              <NavLink
-                to={link.to}
-                end={link.to === "/"}
-                className={({ isActive }) =>
-                  `rounded px-2 py-1 transition-colors hover:bg-white/10 ${
-                    isActive ? "bg-brand-secondary text-brand-dark font-semibold" : ""
-                  }`
-                }
+            <li key={link.id}>
+              <a
+                href={`#${link.id}`}
+                className={`inline-block rounded px-2 py-1 transition-colors hover:bg-white/10 ${
+                  activeId === link.id ? "bg-brand-secondary text-brand-dark font-semibold" : ""
+                }`}
               >
                 {link.label}
-              </NavLink>
+              </a>
             </li>
           ))}
         </ul>

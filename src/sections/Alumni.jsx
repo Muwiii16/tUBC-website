@@ -1,11 +1,12 @@
+import Section from "../components/Section";
 import PlaceholderBadge from "../components/PlaceholderBadge";
 import { alumni } from "../data/alumni";
 
 export default function Alumni() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <Section id="alumni">
       <div className="mb-6 flex items-center gap-3">
-        <h1 className="font-display text-brand-primary text-3xl font-bold">Alumni</h1>
+        <h2 className="font-display text-brand-primary text-3xl font-bold">Alumni</h2>
         <PlaceholderBadge />
       </div>
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
@@ -24,6 +25,6 @@ export default function Alumni() {
           </div>
         ))}
       </div>
-    </div>
+    </Section>
   );
 }
