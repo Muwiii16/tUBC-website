@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/*
+  PLACEHOLDER BRAND THEME
+  ------------------------
+  These are placeholder tokens only. Once the real tUB Chorale logo,
+  color palette, and photos are provided, replace the hex values below
+  with the actual brand colors. Nothing else in the codebase should
+  need to change — every component references these tokens (bg-brand-*,
+  text-brand-*, etc.) instead of hardcoded colors.
+*/
+@theme {
+  --color-brand-primary: #2b2d6e;   /* placeholder: deep indigo */
+  --color-brand-secondary: #c9a227; /* placeholder: gold accent */
+  --color-brand-dark: #16172e;      /* placeholder: near-black navy */
+  --color-brand-light: #f7f6f2;     /* placeholder: warm off-white */
+
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-brand-light);
+  color: var(--color-brand-dark);
+}
