@@ -2,6 +2,7 @@ import { useState } from "react";
 import { collegeDepartments, shsStrands } from "../data/auditionConfig";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10MB, matches the original form's limit
+const OTHERS_OPTION = "Others";
 
 const initialState = {
   fullName: "",
@@ -65,7 +66,11 @@ export default function AuditionForm() {
   }
 
   function selectDepartment(dept) {
-    setForm((prev) => ({ ...prev, department: prev.department === dept ? "" : dept }));
+    setForm((prev) => ({
+      ...prev,
+      department: dept,
+      othersDepartment: dept === OTHERS_OPTION ? prev.othersDepartment : "",
+    }));
   }
 
   function handleFileChange(e) {
@@ -87,7 +92,9 @@ export default function AuditionForm() {
     setScreenshotPreview(URL.createObjectURL(file));
   }
 
-  const departmentSelected = form.department !== "" || form.othersDepartment.trim() !== "";
+  const departmentSelected =
+    form.department !== "" &&
+    (form.department !== OTHERS_OPTION || form.othersDepartment.trim() !== "");
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -214,47 +221,42 @@ export default function AuditionForm() {
 
         {form.studentLevel && (
           <>
-            <fieldset>
-              <legend className="text-sm font-semibold">
+            <div>
+              <label className="block text-sm font-semibold" htmlFor="department">
                 {form.studentLevel === "college" ? "College Department" : "Strand"}{" "}
                 <span className="text-red-600">*</span>
-              </legend>
-              <p className="text-xs text-gray-500">Tap the one that applies.</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(form.studentLevel === "college" ? collegeDepartments : shsStrands).map(
-                  (dept) => {
-                    const selected = form.department === dept;
-                    return (
-                      <button
-                        key={dept}
-                        type="button"
-                        onClick={() => selectDepartment(dept)}
-                        aria-pressed={selected}
-                        className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                          selected
-                            ? "bg-brand-primary border-brand-primary text-white"
-                            : "border-gray-300 text-gray-700 hover:border-brand-primary"
-                        }`}
-                      >
-                        {dept}
-                      </button>
-                    );
+              </label>
+              <select
+                id="department"
+                required
+                value={form.department}
+                onChange={(e) => selectDepartment(e.target.value)}
+                className={`${inputClasses} bg-white`}
+              >
+                <option value="" disabled>
+                  {form.studentLevel === "college" ? "Select your college…" : "Select your strand…"}
+                </option>
+                {(form.studentLevel === "college" ? collegeDepartments : shsStrands).map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+                <option value={OTHERS_OPTION}>Others (please specify)</option>
+              </select>
+
+              {form.department === OTHERS_OPTION && (
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder={
+                    form.studentLevel === "college" ? "Please specify your college" : "Please specify your strand"
                   }
-                )}
-              </div>
-              <div className="mt-3">
-                <label className="flex items-center gap-2 text-sm" htmlFor="othersDepartment">
-                  Others:
-                  <input
-                    id="othersDepartment"
-                    type="text"
-                    value={form.othersDepartment}
-                    onChange={(e) => updateField("othersDepartment", e.target.value)}
-                    className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1 focus:border-brand-primary focus:outline-none"
-                  />
-                </label>
-              </div>
-            </fieldset>
+                  value={form.othersDepartment}
+                  onChange={(e) => updateField("othersDepartment", e.target.value)}
+                  className={`${inputClasses} mt-2`}
+                />
+              )}
+            </div>
 
             <div>
               <label className="block text-sm font-semibold" htmlFor="programSection">

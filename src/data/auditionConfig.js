@@ -18,26 +18,30 @@ export const auditionRequirements = {
 };
 
 // The original Google Form mixed actual colleges and SHS strands into one
-// checkbox list. Split here so the form can ask "College or SHS?" first,
-// then show only the relevant options. "Others" is handled separately in
-// the form with a free-text input, for either group.
+// checkbox list, and several names were outdated/misspelled. Verified against
+// the official UB Batangas City Campus academics pages (ub.edu.ph/ubbc,
+// accessed September 2026) — re-check before relying on this for anything
+// beyond the audition form, since program offerings/names can change.
+// "Others" is handled separately in the form with a free-text input, for
+// either group.
 export const collegeDepartments = [
   "College of Allied Medical Sciences",
   "College of Arts and Sciences",
-  "College of Business and Accountancy",
+  "College of Business, Accountancy, and Hospitality Management",
   "College of Criminal Justice Education",
   "College of Education",
   "College of Engineering",
-  "College of Informations and Communications Technology",
-  "College of Nursing and Midwifery",
-  "College of Tourism and Hospitality Management",
-  "College of Technical Education",
-  "College of Law",
+  "College of Industrial Technology",
+  "College of Information and Communications Technology",
+  "College of Nursing",
   "ETEEAP",
 ];
 
 export const shsStrands = [
-  "Humanities and Social Sciences",
-  "Accountancy, Business, and Management",
-  "Science, Technology, Engineering, and Mathematics",
+  "ABM — Accountancy, Business, and Management",
+  "HUMSS — Humanities and Social Sciences",
+  "STEM — Science, Technology, Engineering, and Mathematics",
+  "GAS — General Academic Strand",
+  "TVL — Technical-Vocational-Livelihood",
+  "Arts and Design",
 ];
