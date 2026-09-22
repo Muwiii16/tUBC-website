@@ -4,11 +4,11 @@ import Home from "./sections/Home";
 import History from "./sections/History";
 import Achievements from "./sections/Achievements";
 import Members from "./sections/Members";
-import Resources from "./sections/Resources";
 import Alumni from "./sections/Alumni";
 import Auditions from "./sections/Auditions";
 import Gallery from "./sections/Gallery";
 import Contact from "./sections/Contact";
+import Resources from "./sections/Resources";
 
 export default function App() {
   return (
@@ -19,11 +19,11 @@ export default function App() {
         <History />
         <Achievements />
         <Members />
-        <Resources />
         <Alumni />
         <Auditions />
         <Gallery />
         <Contact />
+        <Resources />
       </main>
       <Footer />
     </div>
