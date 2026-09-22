@@ -5,6 +5,7 @@ const links = [
   { id: "history", label: "History" },
   { id: "achievements", label: "Achievements" },
   { id: "members", label: "Members" },
+  { id: "resources", label: "Resources" },
   { id: "alumni", label: "Alumni" },
   { id: "auditions", label: "Auditions" },
   { id: "gallery", label: "Gallery" },
