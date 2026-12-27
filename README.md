@@ -57,6 +57,6 @@ Until then, the form shows a message saying it is not connected.
 | Alumni | `src/data/alumni.js` |
 | Gallery photos | `src/data/gallery.js` |
 
-## Developer
+## Team
 
-Luigi Gonzales ([@Muwiii16](https://github.com/Muwiii16))
+Built by a 2-member team. Developer: Luigi Gonzales ([@Muwiii16](https://github.com/Muwiii16))
