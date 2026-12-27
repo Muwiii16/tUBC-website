@@ -1,16 +1,62 @@
-# React + Vite
+# The University of Batangas Chorale Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A website for The University of Batangas Chorale (tUBC). It introduces the group and gives students one place to sign up for auditions.
 
-Currently, two official plugins are available:
+> **Status: in development.** The layout and audition form are built. The history, achievements, members, alumni and gallery sections still use placeholder content, and the form is not connected to its backend yet.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- A responsive one-page site with Home, History, Achievements, Members, Alumni, Auditions, Gallery and Contact sections
+- Navigation that highlights the section you are reading as you scroll
+- An audition form for college and senior high school students, with matching department or strand choices, required-field checks and an image upload with a preview and a 10 MB limit
+- A Study Audio section that points members to free tools for turning sheet music into practice tracks
+- Text, schedules and lists kept in data files, so they can be updated without touching the layout
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Built with
 
-## Expanding the Oxlint configuration
+- React and JavaScript
+- Tailwind CSS
+- Vite
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Running it locally
+
+You need a current version of Node.js (22.12 or newer).
+
+```sh
+npm install
+npm run dev
+```
+
+Then open the address shown in the terminal, usually `http://localhost:5173`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds the site into `dist/` |
+| `npm run preview` | Previews the built site |
+| `npm run lint` | Checks the code with Oxlint |
+
+### Connecting the audition form
+
+The form sends its data to a Google Apps Script web app, which is planned to save entries to Google Sheets and images to Google Drive. Once that is deployed, copy `.env.example` to `.env` and set its URL:
+
+```sh
+VITE_APPS_SCRIPT_URL=your-apps-script-url
+```
+
+Until then, the form shows a message saying it is not connected.
+
+## Updating the content
+
+| To change | Edit |
+|---|---|
+| Audition schedule, requirements and department lists | `src/data/auditionConfig.js` |
+| Group history | `src/data/history.js` |
+| Achievements | `src/data/achievements.js` |
+| Current members | `src/data/members.js` |
+| Alumni | `src/data/alumni.js` |
+| Gallery photos | `src/data/gallery.js` |
+
+## Developer
+
+Luigi Gonzales ([@Muwiii16](https://github.com/Muwiii16))
